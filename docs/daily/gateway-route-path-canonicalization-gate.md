@@ -2,7 +2,7 @@
 
 <!-- daily-pr-task: gateway-route-path-canonicalization-gate -->
 
-A route can be unambiguous in decK yet be interpreted differently by clients, proxies, and upstreams when it contains traversal segments, duplicate separators, or encoded path separators. This offline gate enforces a canonical non-regex path form before sync. Regex routes are intentionally delegated to the dedicated regex safety policy.
+A route can be unambiguous in decK yet be interpreted differently by clients, proxies, and upstreams when it contains traversal segments, duplicate separators, encoded delimiters, or an authority prefix. This offline gate decodes non-regex paths and enforces a canonical form without traversal, duplicate separators, query or fragment delimiters, whitespace, control characters, or backslashes before sync. Regex routes are intentionally delegated to the dedicated regex safety policy.
 
 ## Portfolio Value
 
