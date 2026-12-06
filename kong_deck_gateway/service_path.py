@@ -1,5 +1,21 @@
 from __future__ import annotations
 
+from urllib.parse import unquote
+
+
+def _is_canonical_service_path(path: object) -> bool:
+    if not isinstance(path, str) or not path.startswith('/') or path.startswith('//'):
+        return False
+    decoded = unquote(path)
+    return not (
+        '//' in decoded
+        or '?' in decoded
+        or '#' in decoded
+        or '\\' in decoded
+        or any(character.isspace() or ord(character) < 32 for character in decoded)
+        or any(part in {'.', '..'} for part in decoded.split('/'))
+    )
+
 
 def service_path_violations(services: object) -> tuple[str, ...]:
     if not isinstance(services, list) or not services: return ('services_must_be_a_non_empty_list',)
@@ -13,5 +29,5 @@ def service_path_violations(services: object) -> tuple[str, ...]:
         elif name in names: violations.append(f'{prefix}:name_must_be_unique')
         else: names.add(name)
         path = service.get('path')
-        if not isinstance(path, str) or not path.startswith('/') or '//' in path or '?' in path or '#' in path or any(part in {'.', '..'} for part in path.split('/')): violations.append(f'{prefix}:path_must_be_canonical_and_absolute')
+        if not _is_canonical_service_path(path): violations.append(f'{prefix}:path_must_be_canonical_and_absolute')
     return tuple(violations)
