@@ -2,7 +2,7 @@
 
 <!-- daily-pr-task: gateway-route-authorization-scope-gate -->
 
-Authentication proves who a caller is but does not limit what an authenticated identity may do. This offline decK preflight requires sensitive route paths to declare authentication and explicit, non-wildcard authorization scopes. Public routes remain possible when they do not match a configured sensitive prefix.
+Authentication proves who a caller is but does not limit what an authenticated identity may do. This offline decK preflight decodes and normalizes route paths before matching sensitive prefixes, then requires sensitive paths to declare authentication and explicit, non-wildcard authorization scopes. Public routes remain possible when they do not match a configured sensitive prefix.
 
 ## Portfolio Value
 

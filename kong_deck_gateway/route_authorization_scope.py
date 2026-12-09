@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import posixpath
+from urllib.parse import unquote
 
 def route_authorization_scope_violations(routes: list[dict[str, object]], *, sensitive_prefixes: tuple[str, ...]) -> tuple[str, ...]:
     prefixes = tuple(value.rstrip("/") or "/" for value in sensitive_prefixes if isinstance(value, str) and value.startswith("/"))
@@ -43,4 +45,7 @@ def route_authorization_scopes_are_safe(routes: list[dict[str, object]], **polic
 
 
 def _is_sensitive(path: str, prefixes: tuple[str, ...]) -> bool:
-    return any(path == prefix or path.startswith(prefix + "/") for prefix in prefixes)
+    normalized = posixpath.normpath(unquote(path))
+    if normalized.startswith("//"):
+        normalized = "/" + normalized.lstrip("/")
+    return any(normalized == prefix or normalized.startswith(prefix + "/") for prefix in prefixes)

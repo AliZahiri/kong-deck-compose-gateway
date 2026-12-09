@@ -19,3 +19,9 @@ class GatewayRouteAuthorizationScopeTests(unittest.TestCase):
         self.assertIn("route_0:sensitive_route_must_require_authentication", route_authorization_scope_violations(routes, sensitive_prefixes=("/billing",)))
         with self.assertRaises(ValueError):
             route_authorization_scope_violations(routes, sensitive_prefixes=("admin",))
+
+    def test_encoded_sensitive_prefix_cannot_bypass_authorization(self):
+        routes = [{"name": "admin-users", "paths": ["/%61dmin/users"]}]
+        violations = route_authorization_scope_violations(routes, sensitive_prefixes=("/admin",))
+        self.assertIn("route_0:sensitive_route_must_require_authentication", violations)
+        self.assertIn("route_0:sensitive_route_requires_authorization_scopes", violations)
