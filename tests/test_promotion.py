@@ -6,6 +6,7 @@ from kong_deck_gateway.promotion import (
     promotion_order_warnings,
     promotion_plan_is_complete,
 )
+from kong_deck_gateway.cli import validate_health_wait
 
 
 class PromotionTests(unittest.TestCase):
@@ -27,6 +28,14 @@ class PromotionTests(unittest.TestCase):
 
         self.assertIn("proxy_verification_must_happen_before_stopping_old_backend", warnings)
         self.assertFalse(promotion_plan_is_complete(steps))
+
+    def test_health_wait_rejects_non_positive_attempts(self):
+        with self.assertRaisesRegex(ValueError, "at least one"):
+            validate_health_wait(0, 1.0)
+
+    def test_health_wait_rejects_negative_interval(self):
+        with self.assertRaisesRegex(ValueError, "not be negative"):
+            validate_health_wait(1, -0.1)
 
 
 if __name__ == "__main__":

@@ -136,6 +136,7 @@ def container_health(container_id: str) -> str:
 
 
 def wait_for_ready(container_id: str, service: str, attempts: int, interval: float) -> None:
+    validate_health_wait(attempts, interval)
     for _ in range(attempts):
         status = container_health(container_id)
         if status in {"healthy", "running"}:
@@ -147,6 +148,13 @@ def wait_for_ready(container_id: str, service: str, attempts: int, interval: flo
     raise TimeoutError(f"{service} did not become ready")
 
 
+def validate_health_wait(attempts: int, interval: float) -> None:
+    if attempts < 1:
+        raise ValueError("health attempts must be at least one")
+    if interval < 0:
+        raise ValueError("health interval must not be negative")
+
+
 def switch(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve() if args.root else repo_root()
     compose_file = Path(os.environ.get("COMPOSE_FILE", root / "docker-compose.yml"))
@@ -155,6 +163,7 @@ def switch(args: argparse.Namespace) -> int:
     stop_old = os.environ.get("STOP_OLD_AFTER_SWITCH", "true").lower() == "true"
 
     target_color = validate_color(args.color)
+    validate_health_wait(args.health_attempts, args.health_interval)
     current_color = read_active_color(active_file)
     service = f"sample-api-{target_color}"
     deck_state = root / "deck/kong.yaml"
